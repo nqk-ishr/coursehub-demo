@@ -79,24 +79,13 @@ Cách reviewer tái hiện:
 
 ## AI / Security
 
-- 1 đề xuất AI đã sử dụng và test xác minh: helper `filter_sections()` và 6 unit test do AI đề xuất theo spec. Xác minh bằng: chạy pytest (8 passed); cố tình đổi `> 0` thành `>= 0` (Bài 2) để chắc test thật sự bắt lỗi (2 test đỏ đúng dự đoán); gọi HTTP thật với 5 request trong contract và đối chiếu SQL `v_section_summary`.
-- 1 đề xuất AI đã từ chối và vì sao: bản mẫu đề xuất bỏ `WHERE remaining > 0` trong SQL để helper Python lọc toàn bộ. Từ chối vì route đã lọc ở CSDL từ trước; bỏ đi sẽ phải tải toàn bộ rows lên Backend (kém hơn với dữ liệu lớn) mà không thêm lợi ích. Giữ `WHERE` trong SQL, helper chỉ thêm `course_code`. Bằng chứng: AC1–AC4 vẫn PASS qua HTTP thật.
-- Demo có auth? Không. Mã sinh viên chỉ chọn bộ dữ liệu demo, không phải đăng nhập; ai biết `student_id` có thể gọi POST/DELETE trực tiếp.
-- Read-only? Không bật `DEMO_READ_ONLY` vì chỉ chạy local, không public.
-- Dữ liệu có phải giả không? Có, dữ liệu seed thực hành (22000001–22000004), không có thông tin sinh viên thật. Không dán `.env`/mật khẩu vào prompt AI; staging không có file `.env`.
+- 1 đề xuất AI đã sử dụng và test xác minh: _[hàm filter_sections() cùng 6 unit test, đã kiểm chứng bằng pytest]_
+- 1 đề xuất AI đã từ chối và vì sao: _[bản mẫu đề xuất bỏ WHERE remaining > 0 trong SQL để Python lọc toàn bộ, giữ WHERE vì nếu bỏ thì phải tải hết mọi dòng từ database lên]_
+- Demo có auth? read-only? dữ liệu có phải giả không? Không có auth; chỉ chạy local, không public.
 
 ## Release / Demo
 
-- URL local: http://127.0.0.1:8080 (Compose; API qua `/api`, Backend trực tiếp ở cổng 8000).
-- Public URL (nếu có): không triển khai.
-- Known issues / giới hạn:
-  - Lọc `course_code` bằng Python vẫn đọc toàn bộ rows từ `v_section_summary`; dữ liệu lớn cần đẩy xuống SQL với bind parameter.
-  - Dropdown "Học phần" trên UI vẫn lọc tại client, chưa nối với `course_code` của API.
-  - Không có authentication/authorization: không public với dữ liệu thật.
-  - Chạy smoke script trên Windows cần `PYTHONIOENCODING=utf-8`.
-- Lệnh dựng lại:
-  1. `python -m pytest backend/tests -q`
-  2. Trong `frontend/`: `npm test`, `npm run build`
-  3. `docker compose up --build -d --wait`
-  4. `python scripts/smoke_release.py`
-  5. Mở http://127.0.0.1:8080
+- URL local: http://127.0.0.1:8080
+- Public URL (nếu có): không
+- Known issues / giới hạn: lọc `course_code` bằng Python vẫn đọc toàn bộ rows từ view; không có authentication/authorization.
+- Lệnh dựng lại: `docker compose up --build`, sau đó `python scripts/smoke_release.py`.
